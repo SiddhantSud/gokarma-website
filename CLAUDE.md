@@ -263,6 +263,11 @@ still haven't chosen a full brand palette.
   - **A redirect is used, not an iframe**, because of payment flows.
   - The official **Flex API** needs partner keys and a backend, so it isn't
     used.
+- **Buttons that skip the form (2026-12-03/04, Siddhant):** the header's
+  "Book Now" links straight to the StayFlexi URL, and every "Book This
+  Room" button links there too, with tonight -> tomorrow added on click
+  (`RoomCard.astro`). StayFlexi has no per-room page, so the guest picks
+  the room on StayFlexi. Both fall back to `book.html` if the URL is empty.
 - **Fallback**: if the StayFlexi URL is empty or invalid, the form also shows
   Guests and Room dropdowns and opens WhatsApp with the details prefilled.
   `book.html?room=<id>` preselects a room in that fallback.

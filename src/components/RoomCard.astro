@@ -1,7 +1,17 @@
 ---
 // One room card (photo, name, features, "Book This Room").
 // Rooms come from src/data/rooms.ts.
+//
+// "Book This Room" goes straight to the StayFlexi booking engine
+// (Siddhant, 2026-12-03). StayFlexi has no page per room, so it
+// opens the property page with tonight -> tomorrow filled in;
+// the guest picks the room there. The dates are added when the
+// button is clicked, in the guest's browser, so they're never
+// stale. If the StayFlexi URL is emptied, it falls back to our
+// Book page with the room preselected (WhatsApp booking).
 import Photo from './Photo.astro';
+import { BOOKING } from '../config/booking';
+import { isValidBookingUrl } from '../lib/booking';
 import type { Room } from '../data/rooms';
 
 interface Props {
@@ -9,6 +19,7 @@ interface Props {
 }
 
 const { room } = Astro.props;
+const toStayflexi = isValidBookingUrl(BOOKING.stayflexiBookingUrl);
 ---
 
 <div class:list={['card', 'reveal', { featured: room.badge }]}>
@@ -23,9 +34,22 @@ const { room } = Astro.props;
     ))}
   </ul>
   <a
-    href={`book.html?room=${room.id}`}
+    href={toStayflexi ? BOOKING.stayflexiBookingUrl : `book.html?room=${room.id}`}
     class:list={['btn', room.badge ? 'btn-primary' : 'btn-outline']}
+    data-stayflexi-dates={toStayflexi ? '' : undefined}
   >
     Book This Room
   </a>
 </div>
+
+<script>
+  import { addDays, buildStayflexiUrl, toDateValue } from '../lib/booking';
+
+  // Add tonight -> tomorrow to the StayFlexi link at click time.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-stayflexi-dates]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const checkin = toDateValue(new Date());
+      link.href = buildStayflexiUrl(link.href, { checkin, checkout: addDays(checkin, 1) });
+    });
+  });
+</script>
